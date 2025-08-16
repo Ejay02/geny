@@ -1,0 +1,107 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: bookings-postgres
+    environment:
+      POSTGRES_DB: bookings_db
+      POSTGRES_USER: bookings_user
+      POSTGRES_PASSWORD: bookings_pass
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - bookings-network
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: bookings-redis
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - bookings-network
+
+  # Bookings Microservice
+  bookings-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bookings-api
+    environment:
+      NODE_ENV: production
+      PORT: 6000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: bookings_db
+      DB_USER: bookings_user
+      DB_PASSWORD: bookings_pass
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: your-super-secret-jwt-key-change-this-in-production
+      JWT_EXPIRES_IN: 24h
+    ports:
+      - "6000:6000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:6000/api/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1) }).on('error', () => process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+      - bookings-network
+
+  # Database Migration Service (runs once)
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: bookings-migrate
+    environment:
+      NODE_ENV: production
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: bookings_db
+      DB_USER: bookings_user
+      DB_PASSWORD: bookings_pass
+    command: npm run migrate
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - bookings-network
+    restart: "no"
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  bookings-network:
+    driver: bridge
