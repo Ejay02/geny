@@ -17,11 +17,13 @@ A minimal yet comprehensive bookings microservice built with Node.js, Express, P
 ## API Endpoints
 
 ### Authentication
+
 - `POST /api/auth/register` - Register new user
 - `POST /api/auth/login` - User login
 - `GET /api/auth/profile` - Get user profile
 
 ### Bookings
+
 - `POST /api/bookings` - Create booking (provider/admin)
 - `GET /api/bookings/:id` - Get booking by ID
 - `GET /api/bookings` - List bookings (paginated, upcoming/past)
@@ -29,6 +31,7 @@ A minimal yet comprehensive bookings microservice built with Node.js, Express, P
 - `DELETE /api/bookings/:id` - Cancel booking
 
 ### Health & Monitoring
+
 - `GET /api/health` - Basic health check
 - `GET /api/health/detailed` - Detailed health with dependencies
 - `GET /api/health/metrics` - Application metrics
@@ -38,6 +41,7 @@ A minimal yet comprehensive bookings microservice built with Node.js, Express, P
 ## Assumptions & Decisions
 
 ### Architecture Decisions
+
 1. **Node.js/Express**: Chosen for rapid development and excellent ecosystem support. Less boilerplate code and configuration. Smaller bundle size and faster startup times. NestJS would be excellent for larger, more complex applications
 2. **PostgreSQL**: Selected for ACID compliance and complex query support needed for booking management
 3. **Redis**: Used for caching and pub/sub messaging for real-time features
@@ -45,6 +49,7 @@ A minimal yet comprehensive bookings microservice built with Node.js, Express, P
 5. **Role-based Access**: Two roles (provider, admin) with different permissions
 
 ### Business Logic Assumptions
+
 1. **Booking Ownership**: Providers can only access their own bookings, admins can access all
 2. **Booking States**: Three states - confirmed, cancelled, completed
 3. **Time Validation**: Bookings can only be created for future dates
@@ -52,6 +57,7 @@ A minimal yet comprehensive bookings microservice built with Node.js, Express, P
 5. **Pagination**: Default 10 items per page, maximum 100
 
 ### Technical Decisions
+
 1. **Database Schema**: Simple normalized structure with foreign key constraints
 2. **Caching Strategy**: Cache individual bookings and paginated lists with TTL
 3. **Error Handling**: Centralized error handling with structured logging
@@ -59,13 +65,15 @@ A minimal yet comprehensive bookings microservice built with Node.js, Express, P
 5. **Background Jobs**: Cron-based job scheduler for simplicity
 
 ### Data Model
+
 - **Users**: id, email, password_hash, role, timestamps
 - **Bookings**: id, user_id, title, description, start_time, end_time, status, reminder_sent, timestamps
 
 ## Setup Instructions
 
 ### Prerequisites
-- Node.js 18+ 
+
+- Node.js 18+
 - PostgreSQL 12+
 - Redis 6+
 - Docker & Docker Compose (for containerized setup)
@@ -73,41 +81,47 @@ A minimal yet comprehensive bookings microservice built with Node.js, Express, P
 ### Local Development Setup
 
 1. **Clone the repository**
+
    ```bash
    git clone <repository-url>
    cd bookings-microservice
    ```
 
 2. **Install dependencies**
+
    ```bash
    npm install
    ```
 
 3. **Environment Configuration**
+
    ```bash
    cp .env.example .env
    # Edit .env with your database and Redis credentials
    ```
 
 4. **Database Setup**
+
    ```bash
    # Create PostgreSQL database
    createdb bookings_db
-   
+
    # Run migrations
    npm run migrate
    ```
 
 5. **Start Redis**
+
    ```bash
    redis-server
    ```
 
 6. **Start the application**
+
    ```bash
    # Development mode with auto-reload
    npm run dev
-   
+
    # Production mode
    npm start
    ```
@@ -115,17 +129,20 @@ A minimal yet comprehensive bookings microservice built with Node.js, Express, P
 ### Docker Setup (Recommended)
 
 1. **Start all services**
+
    ```bash
    docker-compose up -d
    ```
 
 2. **Check service health**
+
    ```bash
    docker-compose ps
-   curl http://localhost:6000/api/health
+   curl http://localhost:3001/api/health
    ```
 
 3. **View logs**
+
    ```bash
    docker-compose logs -f bookings-api
    ```
@@ -140,9 +157,10 @@ A minimal yet comprehensive bookings microservice built with Node.js, Express, P
 ### Running the Application
 
 1. **Using Docker (Easiest)**
+
    ```bash
    docker-compose up -d
-   # Application will be available at http://localhost:6000
+   # Application will be available at http://localhost:3001
    ```
 
 2. **Manual Setup**
@@ -155,8 +173,9 @@ A minimal yet comprehensive bookings microservice built with Node.js, Express, P
 ### Testing the API
 
 1. **Register a user**
+
    ```bash
-   curl -X POST http://localhost:6000/api/auth/register \
+   curl -X POST http://localhost:3001/api/auth/register \
      -H "Content-Type: application/json" \
      -d '{
        "email": "provider@example.com",
@@ -166,8 +185,9 @@ A minimal yet comprehensive bookings microservice built with Node.js, Express, P
    ```
 
 2. **Login and get token**
+
    ```bash
-   curl -X POST http://localhost:6000/api/auth/login \
+   curl -X POST http://localhost:3001/api/auth/login \
      -H "Content-Type: application/json" \
      -d '{
        "email": "provider@example.com",
@@ -176,8 +196,9 @@ A minimal yet comprehensive bookings microservice built with Node.js, Express, P
    ```
 
 3. **Create a booking**
+
    ```bash
-   curl -X POST http://localhost:6000/api/bookings \
+   curl -X POST http://localhost:3001/api/bookings \
      -H "Content-Type: application/json" \
      -H "Authorization: Bearer YOUR_JWT_TOKEN" \
      -d '{
@@ -190,22 +211,24 @@ A minimal yet comprehensive bookings microservice built with Node.js, Express, P
 
 4. **List bookings**
    ```bash
-   curl -X GET "http://localhost:6000/api/bookings?type=upcoming&page=1&limit=10" \
+   curl -X GET "http://localhost:3001/api/bookings?type=upcoming&page=1&limit=10" \
      -H "Authorization: Bearer YOUR_JWT_TOKEN"
    ```
 
 ### Running Tests
 
 1. **Unit Tests**
+
    ```bash
    npm test
    ```
 
 2. **E2E Tests**
+
    ```bash
    # Make sure test database is set up
    createdb bookings_test_db
-   
+
    # Run E2E tests
    npm run test:e2e
    ```
@@ -218,16 +241,17 @@ A minimal yet comprehensive bookings microservice built with Node.js, Express, P
 ### WebSocket Testing
 
 1. **Connect to WebSocket**
+
    ```javascript
-   const io = require('socket.io-client');
-   const socket = io('http://localhost:6000', {
+   const io = require("socket.io-client");
+   const socket = io("http://localhost:3001", {
      auth: {
-       token: 'YOUR_JWT_TOKEN'
-     }
+       token: "YOUR_JWT_TOKEN",
+     },
    });
-   
-   socket.on('booking:created', (data) => {
-     console.log('New booking created:', data);
+
+   socket.on("booking:created", (data) => {
+     console.log("New booking created:", data);
    });
    ```
 
@@ -235,13 +259,13 @@ A minimal yet comprehensive bookings microservice built with Node.js, Express, P
 
 ```bash
 # Basic health
-curl http://localhost:6000/api/health
+curl http://localhost:3001/api/health
 
 # Detailed health with dependencies
-curl http://localhost:6000/api/health/detailed
+curl http://localhost:3001/api/health/detailed
 
 # Metrics
-curl http://localhost:6000/api/health/metrics
+curl http://localhost:3001/api/health/metrics
 ```
 
 ## What You'd Improve with +4 Hours
@@ -249,6 +273,7 @@ curl http://localhost:6000/api/health/metrics
 ### High Priority Improvements
 
 1. **Enhanced Security**
+
    - Implement rate limiting with express-rate-limit
    - Add request validation middleware with express-validator
    - Implement API key authentication for service-to-service calls
@@ -256,12 +281,14 @@ curl http://localhost:6000/api/health/metrics
    - Implement refresh token mechanism
 
 2. **Better Error Handling & Logging**
+
    - Structured error responses with error codes
    - Request correlation IDs for tracing
    - Integration with external logging service (ELK stack)
    - Error alerting and monitoring
 
 3. **Database Optimizations**
+
    - Add database connection pooling configuration
    - Implement database query optimization
    - Add database indexes for performance
@@ -276,12 +303,14 @@ curl http://localhost:6000/api/health/metrics
 ### Medium Priority Improvements
 
 5. **Real-world Notification System**
+
    - Email notifications using SendGrid/AWS SES
    - SMS notifications using Twilio
    - Push notifications for mobile apps
    - Notification preferences and templates
 
 6. **Advanced Features**
+
    - Booking conflict detection
    - Recurring bookings support
    - Booking approval workflow
@@ -289,6 +318,7 @@ curl http://localhost:6000/api/health/metrics
    - Time zone handling improvements
 
 7. **Monitoring & Observability**
+
    - Prometheus metrics integration
    - Grafana dashboards
    - Distributed tracing with Jaeger
@@ -303,17 +333,20 @@ curl http://localhost:6000/api/health/metrics
 ### Nice-to-Have Improvements
 
 9. **API Documentation**
+
    - OpenAPI/Swagger documentation
    - Postman collection
    - API versioning strategy
 
 10. **Performance Optimizations**
+
     - Database query optimization
     - Redis clustering for high availability
     - CDN integration for static assets
     - Response compression
 
 11. **Business Logic Enhancements**
+
     - Booking categories and types
     - Pricing and payment integration
     - Multi-tenant support

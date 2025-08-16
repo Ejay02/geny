@@ -1,4 +1,4 @@
-version: '3.8'
+version: "3.8"
 
 services:
   # PostgreSQL Database
@@ -46,7 +46,7 @@ services:
     container_name: bookings-api
     environment:
       NODE_ENV: production
-      PORT: 6000
+      PORT: 3001
       DB_HOST: postgres
       DB_PORT: 5432
       DB_NAME: bookings_db
@@ -57,7 +57,7 @@ services:
       JWT_SECRET: your-super-secret-jwt-key-change-this-in-production
       JWT_EXPIRES_IN: 24h
     ports:
-      - "6000:6000"
+      - "3001:3001"
     depends_on:
       postgres:
         condition: service_healthy
@@ -66,7 +66,13 @@ services:
     volumes:
       - ./logs:/app/logs
     healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get('http://localhost:6000/api/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1) }).on('error', () => process.exit(1))"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "require('http').get('http://localhost:3001/api/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1) }).on('error', () => process.exit(1))",
+        ]
       interval: 30s
       timeout: 10s
       retries: 3
